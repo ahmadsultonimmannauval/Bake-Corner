@@ -1,0 +1,59 @@
+CREATE DATABASE IF NOT EXISTS toko_roti CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE toko_roti;
+
+-- Tabel lama Bake Corner (dipertahankan agar data transaksi tetap kompatibel)
+CREATE TABLE IF NOT EXISTS pelanggan(
+ id_pelanggan INT AUTO_INCREMENT PRIMARY KEY,
+ nama_pelanggan VARCHAR(120) NOT NULL,
+ no_wa VARCHAR(30) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS jenis_roti(
+ id_roti INT AUTO_INCREMENT PRIMARY KEY,
+ nama_roti VARCHAR(120) NOT NULL,
+ ukuran_roti VARCHAR(80) NOT NULL,
+ rasa_roti VARCHAR(80) NOT NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS pemesanan(
+ id_pesanan INT AUTO_INCREMENT PRIMARY KEY,
+ id_pelanggan INT NOT NULL,
+ id_roti INT NOT NULL,
+ tambahan TEXT NULL,
+ total_harga BIGINT NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(id_pelanggan) REFERENCES pelanggan(id_pelanggan),
+ FOREIGN KEY(id_roti) REFERENCES jenis_roti(id_roti)
+) ENGINE=InnoDB;
+
+-- Sistem 3 segmen website: tamu, member, admin
+CREATE TABLE IF NOT EXISTS users(
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ nama VARCHAR(120) NOT NULL,
+ npm VARCHAR(40) NOT NULL UNIQUE,
+ alamat TEXT NOT NULL,
+ telepon VARCHAR(25) NOT NULL,
+ email VARCHAR(150) NOT NULL UNIQUE,
+ password VARCHAR(255) NOT NULL,
+ foto VARCHAR(255) NULL,
+ role ENUM('user','admin') NOT NULL DEFAULT 'user',
+ status ENUM('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS articles(
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ user_id INT NOT NULL,
+ judul VARCHAR(180) NOT NULL,
+ isi TEXT NOT NULL,
+ gambar VARCHAR(255) NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS gallery(
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ user_id INT NOT NULL,
+ judul VARCHAR(180) NOT NULL,
+ deskripsi TEXT NULL,
+ gambar VARCHAR(255) NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
